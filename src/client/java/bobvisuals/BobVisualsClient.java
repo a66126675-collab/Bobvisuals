@@ -3,25 +3,25 @@ package bobvisuals;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 public class BobVisualsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HudElementRegistry.attachElementAfter(
             VanillaHudElements.HOTBAR,
-            Identifier.of("bobvisuals", "durability"),
-            (context, tickCounter) -> {
-                MinecraftClient mc = MinecraftClient.getInstance();
+            ResourceLocation.fromNamespaceAndPath("bobvisuals", "durability"),
+            (graphics, deltaTracker) -> {
+                Minecraft mc = Minecraft.getInstance();
                 if (mc.player == null) return;
 
-                ItemStack stack = mc.player.getMainHandStack();
-                if (!stack.isDamageable()) return;
+                ItemStack stack = mc.player.getMainHandItem();
+                if (!stack.isDamageableItem()) return;
 
-                int left = stack.getMaxDamage() - stack.getDamage();
-                context.drawTextWithShadow(mc.textRenderer, "Осталось: " + left, 10, 10, 0xFFFFFF);
+                int left = stack.getMaxDamage() - stack.getDamageValue();
+                graphics.drawString(mc.font, "Осталось: " + left, 10, 10, 0xFFFFFFFF);
             }
         );
     }
